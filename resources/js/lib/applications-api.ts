@@ -81,19 +81,26 @@ export async function fetchRoles(signal?: AbortSignal): Promise<Role[]> {
 }
 
 export async function fetchApplications(
-    roleId: number,
+    roleId?: number | null,
     status?: ApplicationStatus,
     signal?: AbortSignal,
 ): Promise<ApplicationItem[]> {
-    const params = new URLSearchParams({
-        role_id: String(roleId),
-    });
+    const params = new URLSearchParams();
+
+    if (roleId !== null && roleId !== undefined) {
+        params.set('role_id', String(roleId));
+    }
 
     if (status) {
         params.set('status', status);
     }
 
-    const response = await fetch(`/api/applications?${params.toString()}`, {
+    const queryString = params.toString();
+    const url = queryString
+        ? `/api/applications?${queryString}`
+        : '/api/applications';
+
+    const response = await fetch(url, {
         method: 'GET',
         headers: {
             Accept: 'application/json',

@@ -19,7 +19,7 @@ class ApplicationIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role_id' => ['required', 'integer', 'exists:roles,id'],
+            'role_id' => ['nullable', 'integer', 'exists:roles,id'],
             'status' => ['nullable', 'string', Rule::enum(ApplicationStatus::class)],
         ];
     }
@@ -30,15 +30,18 @@ class ApplicationIndexRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'role_id.required' => 'Please select a role to view applications.',
             'role_id.exists' => 'The selected role could not be found.',
             'status.enum' => 'The selected status filter is invalid.',
         ];
     }
 
-    public function roleId(): int
+    public function roleId(): ?int
     {
-        return (int) $this->validated('role_id');
+        $roleId = $this->validated('role_id');
+
+        return $roleId !== null && $roleId !== ''
+            ? (int) $roleId
+            : null;
     }
 
     public function status(): ?ApplicationStatus

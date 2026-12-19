@@ -17,7 +17,7 @@ class ApplicationController extends Controller
     public function index(ApplicationIndexRequest $request): AnonymousResourceCollection
     {
         return ApplicationResource::collection(
-            $this->applicationService->getApplicationsForRole(
+            $this->applicationService->getApplications(
                 $request->roleId(),
                 $request->status(),
             ),

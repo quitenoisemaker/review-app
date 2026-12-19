@@ -13,7 +13,7 @@ A recruiter applicant review workflow built as a single Laravel + React (Inertia
 
 ### Application Queue
 
-- **Role-scoped listing (`GET /api/roles`, `GET /api/applications?role_id={id}&status={status?}`):** Displays applicants with their name, associated role, and current status, strictly scoped to the selected role.
+- **Application listing & role filtering (`GET /api/roles`, `GET /api/applications?role_id={id?}&status={status?}`):** Displays all applicants with their name, associated role, and current status by default (`All Roles`), and strictly scopes results to the selected role when a role is chosen.
 - **Combined role + status filtering:** Supports filtering by `All`, `New`, `Shortlisted`, or `Declined` within the selected role.
 - **Sample seed data:** `RecruitmentSeeder` seeds two sample roles (_Senior Backend Engineer_ and _Full-Stack Product Engineer_) with applicants across `New`, `Shortlisted`, and `Declined` statuses.
 

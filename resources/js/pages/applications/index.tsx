@@ -53,10 +53,6 @@ export default function ApplicationsIndex() {
             try {
                 const loadedRoles = await fetchRoles(controller.signal);
                 setRoles(loadedRoles);
-
-                if (loadedRoles.length > 0) {
-                    setSelectedRoleId(loadedRoles[0].id);
-                }
             } catch (error) {
                 if (
                     error instanceof DOMException &&
@@ -84,12 +80,6 @@ export default function ApplicationsIndex() {
     }, []);
 
     useEffect(() => {
-        if (selectedRoleId === null) {
-            setApplications([]);
-            return;
-        }
-
-        const roleId = selectedRoleId;
         const controller = new AbortController();
 
         async function loadApplications() {
@@ -99,7 +89,7 @@ export default function ApplicationsIndex() {
                 const statusParam =
                     statusFilter === 'All' ? undefined : statusFilter;
                 const loadedApplications = await fetchApplications(
-                    roleId,
+                    selectedRoleId,
                     statusParam,
                     controller.signal,
                 );
@@ -133,7 +123,7 @@ export default function ApplicationsIndex() {
     const selectedRole =
         roles.find((role) => role.id === selectedRoleId) ?? null;
 
-    function handleSelectRole(roleId: number) {
+    function handleSelectRole(roleId: number | null) {
         setSelectedRoleId(roleId);
         setFeedback(null);
     }
@@ -231,9 +221,7 @@ export default function ApplicationsIndex() {
                                 />
                                 <StatusFilter
                                     value={statusFilter}
-                                    disabled={
-                                        loadingRoles || selectedRoleId === null
-                                    }
+                                    disabled={loadingRoles}
                                     onChange={handleStatusFilterChange}
                                 />
                             </div>
@@ -280,7 +268,7 @@ export default function ApplicationsIndex() {
                                     <CardTitle className="text-base">
                                         {selectedRole
                                             ? selectedRole.name
-                                            : 'Applications'}
+                                            : 'All Roles'}
                                     </CardTitle>
                                     <CardDescription>
                                         {isLoading
@@ -293,7 +281,9 @@ export default function ApplicationsIndex() {
                             <div className="overflow-hidden rounded-lg border border-border bg-background">
                                 <ApplicationList
                                     applications={applications}
-                                    selectedRoleName={selectedRole?.name ?? ''}
+                                    selectedRoleName={
+                                        selectedRole?.name ?? 'all roles'
+                                    }
                                     statusFilter={statusFilter}
                                     loading={isLoading}
                                     pendingDecisions={pendingDecisions}

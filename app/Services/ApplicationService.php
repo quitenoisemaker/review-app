@@ -22,11 +22,14 @@ class ApplicationService
     /**
      * @return Collection<int, Application>
      */
-    public function getApplicationsForRole(int $roleId, ?ApplicationStatus $status = null): Collection
+    public function getApplications(?int $roleId = null, ?ApplicationStatus $status = null): Collection
     {
         return Application::query()
             ->with('role')
-            ->where('role_id', $roleId)
+            ->when(
+                $roleId !== null,
+                fn ($query) => $query->where('role_id', $roleId),
+            )
             ->when(
                 $status !== null,
                 fn ($query) => $query->where('status', $status->value),

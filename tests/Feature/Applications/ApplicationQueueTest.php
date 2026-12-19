@@ -77,12 +77,29 @@ test('it filters applications by status within the selected role', function () {
         ->assertJsonPath('data.0.status', 'Shortlisted');
 });
 
-test('it rejects missing or invalid role_id and unsupported status filters', function () {
-    $role = Role::factory()->create();
+test('it lists all applications across roles when no role_id is provided', function () {
+    $backendRole = Role::factory()->create(['name' => 'Senior Backend Engineer']);
+    $productRole = Role::factory()->create(['name' => 'Full-Stack Product Engineer']);
 
-    $this->getJson('/api/applications')
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors(['role_id']);
+    Application::factory()->for($backendRole)->create([
+        'applicant_name' => 'Amina Okafor',
+        'status' => ApplicationStatus::New,
+    ]);
+
+    Application::factory()->for($productRole)->create([
+        'applicant_name' => 'Sofia Alvarez',
+        'status' => ApplicationStatus::Shortlisted,
+    ]);
+
+    $response = $this->getJson('/api/applications');
+
+    $response
+        ->assertOk()
+        ->assertJsonCount(2, 'data');
+});
+
+test('it rejects invalid role_id and unsupported status filters', function () {
+    $role = Role::factory()->create();
 
     $this->getJson('/api/applications?role_id=999999')
         ->assertUnprocessable()
